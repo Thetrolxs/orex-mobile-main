@@ -1,0 +1,12 @@
+<button type="button" class="kpi kpi--no" [attr.aria-pressed]="filtro() === 'NO_OPERATIVO'" (click)="alternar('NO_OPERATIVO')">
+  <span class="kpi__valor">{{ miles(criticos()) }}</span>
+  <span class="kpi__nombre">Críticos</span>
+</button>
+<button type="button" class="kpi kpi--obs" [attr.aria-pressed]="filtro() === 'OBSERVACION'" (click)="alternar('OBSERVACION')">
+  <span class="kpi__valor">{{ miles(observacion()) }}</span>
+  <span class="kpi__nombre">Observación</span>
+</button>
+<button type="button" class="kpi kpi--ok" [attr.aria-pressed]="filtro() === 'OPERATIVO'" (click)="alternar('OPERATIVO')">
+  <span class="kpi__valor">{{ miles(operativos()) }}</span>
+  <span class="kpi__nombre">Operativos</span>
+</button>

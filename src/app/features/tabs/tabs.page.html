@@ -1,0 +1,20 @@
+<ion-tabs>
+  <ion-tab-bar slot="bottom" class="tabs-barra">
+    <ion-tab-button tab="inicio">
+      <ion-icon name="home-outline" aria-hidden="true"></ion-icon>
+      <ion-label>Inicio</ion-label>
+    </ion-tab-button>
+    <!-- Espacio que ocupa el botón central de escaneo -->
+    <div class="tabs-hueco" aria-hidden="true"></div>
+    <ion-tab-button tab="cuenta">
+      <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+      <ion-label>Cuenta</ion-label>
+    </ion-tab-button>
+  </ion-tab-bar>
+</ion-tabs>
+
+<ion-fab class="tabs-fab">
+  <ion-fab-button routerLink="/scanner" routerDirection="forward" aria-label="Escanear QR">
+    <ion-icon name="scan-outline" aria-hidden="true"></ion-icon>
+  </ion-fab-button>
+</ion-fab>

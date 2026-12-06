@@ -1,0 +1,472 @@
+.mesa-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.6rem;
+  padding-top: 2.5rem;
+  color: var(--ion-color-medium);
+
+  &__icono {
+    font-size: 2.5rem;
+  }
+
+  h2 {
+    margin: 0;
+    color: var(--ion-text-color);
+  }
+
+  ion-button {
+    margin-top: 0.75rem;
+    width: 100%;
+  }
+}
+
+.mesa-desc {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.mesa-aviso {
+  display: block;
+  margin-top: 1rem;
+}
+
+.mesa-acciones {
+  display: flex;
+  /* Con letra grande los botones bajan a otra fila en vez de recortar su texto */
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 0 10px;
+}
+
+.mesa-acciones ion-button {
+  flex: 1 1 0;
+  min-width: min-content;
+  margin: 0;
+  /* Tres acciones en una línea a 375 px: menos relleno lateral y texto algo menor */
+  --padding-start: 4px;
+  --padding-end: 4px;
+  font-size: 13px;
+}
+
+@media (max-width: 340px) {
+  .mesa-acciones ion-button {
+    --padding-start: 2px;
+    --padding-end: 2px;
+    font-size: 11.5px;
+    letter-spacing: 0;
+  }
+}
+
+/* Revisión ya hecha hoy: el botón queda lleno y apagado, pero legible */
+ion-button.btn-revisado {
+  opacity: 1;
+  --opacity: 1;
+}
+
+.mesa-mapa {
+  margin-bottom: 1.25rem;
+}
+
+.mesa-mapa-caja {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+
+/* Avance del turno: cuántos polines de la mesa tienen registro hoy */
+.mesa-avance {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--muted);
+
+  strong {
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  ion-progress-bar {
+    --background: var(--line-soft);
+    height: 6px;
+    border-radius: 3px;
+  }
+}
+
+.mesa-mapa-scroll {
+  display: flex;
+  gap: 4px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+}
+
+/* Rótulos de fila con la posición del polín, alineados con las celdas */
+.mesa-filas {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  gap: 3px;
+  padding: 3px 2px 3px 0;
+
+  span {
+    display: flex;
+    align-items: center;
+    min-height: 20px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--muted);
+  }
+
+  /* Puntal invisible del tamaño del signo de las celdas: el rótulo crece igual que su fila con letra grande */
+  span::before {
+    width: 0;
+    font-size: 1.2em;
+    line-height: 1;
+    content: '\200b';
+  }
+
+  span.mesa-est {
+    width: auto;
+    min-height: 13px;
+  }
+
+  span.mesa-est::before {
+    font-size: 1em;
+  }
+}
+
+/* Columna de una estación. Es un botón: tocarla abre la estación en la lista de abajo */
+.mesa-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 3px;
+  min-width: 36px;
+  padding: 3px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 1px;
+  }
+}
+
+/* La columna abierta se marca con un marco en tinta. Queda sobre blanco para que los rellenos de estado
+   conserven su contraste con el fondo. */
+.mesa-col--abierta {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+/* Franja con el estado de la estación, sobre sus polines. Lleva el mismo signo que las celdas. */
+.mesa-est {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  min-height: 13px;
+  border-radius: 2px 2px 0 0;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+  color: #ffffff;
+}
+
+/* Sobre ámbar el blanco no alcanza contraste: el signo y la raya van en tinta */
+.mesa-tinta {
+  color: var(--ink);
+}
+
+.mesa-pol--raya.mesa-tinta::after {
+  background: var(--ink);
+}
+
+.mesa-pol {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  min-height: 20px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.mesa-pol--vacia {
+  background: none;
+}
+
+/* Puntal invisible: las celdas vacías y las franjas sin signo crecen igual que las que llevan signo */
+.mesa-pol::before,
+.mesa-est::before {
+  width: 0;
+  line-height: 1;
+  content: '\200b';
+}
+
+/* Con registro hoy y además un hallazgo: la celda conserva su signo y suma una raya */
+.mesa-pol--raya::after {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  left: 4px;
+  height: 2px;
+  border-radius: 1px;
+  background: #ffffff;
+  content: '';
+}
+
+.mesa-pend {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+/* Nombre completo de la estación, en vertical y leído de abajo hacia arriba, para que quepa bajo la columna */
+.mesa-col-tit {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.chip.mesa-tinta {
+  color: var(--ink);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 14px;
+  min-height: 14px;
+  padding: 0 1px;
+  border-radius: 2px;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1;
+  color: #ffffff;
+}
+
+/* Detalle de mesa: estación y polín diferenciados (acordeón en tarjetas). */
+.mesa-acordeon {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+ion-accordion.est-acc {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--est-color, var(--faint));
+  border-radius: var(--r);
+  overflow: hidden;
+  /* Al llegar desde el gráfico queda bajo el título fijo «Estaciones» */
+  scroll-margin-top: 60px;
+}
+
+/* Estación abierta: la cabecera toma el mismo gris de las tarjetas de polín y el marco pasa a tinta.
+   La franja de estado de la izquierda se conserva. */
+ion-accordion.est-acc.accordion-expanding,
+ion-accordion.est-acc.accordion-expanded {
+  border-color: var(--ink);
+  border-left-color: var(--est-color, var(--faint));
+
+  .est-head {
+    --background: var(--line-soft);
+    --background-hover: var(--line-soft);
+    --background-focused: var(--line-soft);
+    --background-activated: var(--line-soft);
+  }
+}
+
+.est-head {
+  --background: var(--surface);
+  --border-width: 0;
+  --min-height: 52px;
+  --padding-start: 12px;
+  --inner-padding-end: 8px;
+}
+
+.est-ico {
+  width: 26px;
+  height: 26px;
+  margin-right: 10px;
+}
+
+.tipo-linea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 7px;
+  margin: 0;
+}
+
+.est-head h3.est-nombre {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.est-head p.est-cnt {
+  margin: 1px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.est-body {
+  padding: 10px 12px 12px;
+}
+
+/* Fila sobre la lista de polines: título a la izquierda y «revisar todos» a la derecha */
+.pol-todos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 0 6px;
+  padding-left: 10px;
+
+  ion-button {
+    min-height: 40px;
+    margin: 0;
+    font-size: 13px;
+  }
+}
+
+.pol-todos .seccion-titulo {
+  margin: 0;
+}
+
+.pol-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 10px;
+}
+
+.pol-card {
+  display: flex;
+  /* Si el identificador y los botones no caben en una fila, los botones bajan a la siguiente */
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  background: var(--line-soft);
+  border-left: 4px solid var(--est-color, var(--faint));
+  border-radius: var(--r);
+  padding: 5px 4px 5px 10px;
+}
+
+.pol-ico {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.pol-lab {
+  flex: 1 1 0;
+  min-width: min-content;
+}
+
+/* El identificador va entero en una línea: si no cabe junto a los botones, son los botones los que bajan */
+.pol-id {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.pol-tipo {
+  margin: 1px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.pol-acts {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+  margin-left: auto;
+  padding-right: 6px;
+}
+
+/* Mismos botones con borde que la estación, cuadrados y con una sola letra: I, M y R */
+.pol-acts ion-button {
+  --padding-start: 0;
+  --padding-end: 0;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.pol-vacio {
+  padding: 6px 2px;
+}
+
+/* Muestras de la leyenda para la franja de estación y el punto de pendiente */
+.chip--franja {
+  min-width: 14px;
+  min-height: 7px;
+  height: 7px;
+  padding: 0;
+  border-radius: 2px 2px 0 0;
+  background: var(--muted);
+}
+
+.chip--pend {
+  min-width: 9px;
+  min-height: 9px;
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #ffffff;
+}

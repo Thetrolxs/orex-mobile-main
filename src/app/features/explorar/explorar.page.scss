@@ -1,0 +1,67 @@
+.exp-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding-top: 2.5rem;
+  text-align: center;
+  color: var(--ion-color-medium);
+
+  &__icono {
+    font-size: 2.5rem;
+  }
+
+  h2 {
+    margin: 0;
+    color: var(--ion-text-color);
+  }
+
+  ion-button {
+    width: 100%;
+    margin-top: 0.75rem;
+  }
+}
+
+.exp-manual {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+
+  ion-item {
+    flex: 1;
+  }
+
+  ion-button {
+    min-width: 48px;
+    height: auto;
+    margin: 0;
+  }
+}
+
+.exp-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.exp-sec {
+  margin: 0;
+}
+
+/* Enlace de vuelta o de quitar filtro: objetivo táctil de 44 px sin agrandar la fila */
+.exp-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin: -14px -8px -14px 0;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--orange-fg);
+  cursor: pointer;
+}

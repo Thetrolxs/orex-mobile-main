@@ -1,0 +1,124 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title role="heading" aria-level="1">
+      <span class="titulo-dos">
+        <span class="titulo-dos__principal">Inicio</span>
+        @if (subtitulo(); as sub) {
+          <span class="titulo-dos__sub">{{ sub }}</span>
+        }
+      </span>
+    </ion-title>
+    <ion-buttons slot="end">
+      <app-conexion-chip [enLinea]="enLinea()"></app-conexion-chip>
+      @if (hayCatalogo()) {
+        <ion-button [disabled]="!enLinea() || actualizando()" (click)="actualizar()" aria-label="Actualizar estados">
+          @if (actualizando()) {
+            <ion-spinner slot="icon-only" name="crescent"></ion-spinner>
+          } @else {
+            <ion-icon slot="icon-only" name="refresh-outline" aria-hidden="true"></ion-icon>
+          }
+        </ion-button>
+      }
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" [disabled]="!enLinea() || !hayCatalogo()" (ionRefresh)="actualizarAlTirar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  @if (pausadoPorSesion()) {
+    <ion-note color="warning" class="home-note">Sesión expirada. Vuelve a iniciar sesión para sincronizar.</ion-note>
+  }
+  @if (errorActualizar(); as msg) {
+    <ion-note color="danger" role="alert" class="home-note">{{ msg }}</ion-note>
+  }
+
+  @if (cargando()) {
+    <div class="home-status">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando el resumen…</p>
+    </div>
+  } @else {
+    @if (resumen(); as r) {
+      @if (r.correas.length) {
+        <div class="pila">
+          <ion-segment mode="ios" class="seg" aria-label="Qué mostrar" [value]="tipo()" (ionChange)="cambiarTipo($event.detail.value)">
+            <ion-segment-button mode="ios" value="POLIN">
+              <ion-label>Polines</ion-label>
+            </ion-segment-button>
+            <ion-segment-button mode="ios" value="ESTACION">
+              <ion-label>Estaciones</ion-label>
+            </ion-segment-button>
+          </ion-segment>
+
+          <app-kpi-filtros
+            [criticos]="r.totales.noOperativo"
+            [observacion]="r.totales.observacion"
+            [operativos]="r.totales.operativo"
+            [(filtro)]="filtro"
+          ></app-kpi-filtros>
+
+          <p class="dato">
+            @for (parte of dato(); track $index) {
+              @if (parte.fuerte) {
+                <strong>{{ parte.texto }}</strong>
+              } @else {
+                {{ parte.texto }}
+              }
+            }
+          </p>
+
+          @if (pendientes() > 0) {
+            <a class="reg-card estado--obs" routerLink="/sincronizacion">
+              <span class="reg-card__cuerpo">
+                <span class="reg-card__titulo">{{ pendientes() }} {{ pendientes() === 1 ? 'registro' : 'registros' }} por sincronizar</span>
+                <span class="reg-card__sub">{{
+                  enLinea() ? 'Toca para ver el detalle y enviarlos' : 'Se enviarán al recuperar la conexión'
+                }}</span>
+              </span>
+              @if (sincronizando()) {
+                <ion-spinner name="crescent"></ion-spinner>
+              } @else {
+                <ion-icon class="reg-card__chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+              }
+            </a>
+          }
+
+          <div class="home-lista-cab cab-fija">
+            <h2 class="seccion-titulo">{{ titulo() }}</h2>
+            @if (filtro()) {
+              <button type="button" class="home-quitar" (click)="filtro.set(null)">Quitar filtro</button>
+            }
+          </div>
+
+          @for (fila of filas(); track fila.id) {
+            <button type="button" class="reg-card" [class]="'reg-card ' + fila.barra" (click)="abrirCorrea(fila.id)">
+              <span class="reg-card__cuerpo">
+                <span class="reg-card__titulo mono">{{ fila.titulo }}</span>
+                <span class="reg-card__sub">{{ fila.subtitulo }}</span>
+              </span>
+              @for (badge of fila.badges; track $index) {
+                <span [class]="badge.clase">{{ badge.texto }}</span>
+              }
+              <ion-icon class="reg-card__chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+            </button>
+          } @empty {
+            <p class="reg-empty">{{ vacio() }}</p>
+          }
+        </div>
+      } @else {
+        <div class="home-status">
+          <ion-icon name="map-outline" color="warning" class="home-status-ic" aria-hidden="true"></ion-icon>
+          <h2>Aún no hay faena preparada</h2>
+          <p>Descarga el catálogo de una faena para ver sus puntos críticos y trabajar sin conexión.</p>
+          <ion-button routerLink="/preparar-terreno" expand="block">
+            <ion-icon slot="start" name="map-outline" aria-hidden="true"></ion-icon>
+            Preparar terreno
+          </ion-button>
+        </div>
+      }
+    }
+  }
+</ion-content>

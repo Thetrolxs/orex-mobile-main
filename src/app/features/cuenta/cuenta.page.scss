@@ -1,0 +1,55 @@
+/* Cabecera en tinta que continúa la barra superior, con el avatar naranja de la guía visual */
+.cuenta-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 16px 18px;
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.cuenta-avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: var(--on-orange);
+  font-size: 18px;
+  font-weight: 800;
+
+  ion-icon {
+    font-size: 26px;
+  }
+}
+
+.cuenta-quien {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  strong {
+    font-size: 15px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.65);
+  }
+}
+
+.cuenta-sec {
+  margin-top: 0;
+}
+
+.cuenta-pie {
+  margin: 20px 0 0;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--muted);
+}

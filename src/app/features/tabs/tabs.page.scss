@@ -1,0 +1,60 @@
+/* Barra de pestañas blanca de 62 px, según la guía visual */
+.tabs-barra {
+  --background: var(--surface);
+  --border: 1px solid var(--line);
+  --color: var(--muted);
+  --color-selected: var(--orange-fg);
+  /* Altura mínima: con letra grande la barra crece para mostrar las etiquetas completas */
+  height: auto;
+  min-height: 62px;
+  box-sizing: content-box;
+}
+
+ion-tab-button {
+  --color: var(--muted);
+  --color-selected: var(--orange-fg);
+  --ripple-color: var(--orange);
+  height: auto;
+  font-size: 10.5px;
+  font-weight: 700;
+
+  /* La etiqueta sigue el color de la pestaña, también cuando está seleccionada */
+  ion-label {
+    color: inherit;
+  }
+
+  ion-icon {
+    font-size: 22px;
+  }
+}
+
+.tabs-hueco {
+  flex: 0 0 76px;
+}
+
+/* Botón central de escaneo: 56 px, naranja con brillo, montado sobre el borde de la barra */
+.tabs-fab {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 26px);
+  left: 50%;
+  z-index: 20;
+  transform: translateX(-50%);
+
+  ion-fab-button {
+    --background: var(--orange);
+    --background-activated: var(--orange-d);
+    --background-focused: var(--orange-d);
+    --background-hover: var(--orange-d);
+    --color: var(--on-orange);
+    --box-shadow: 0 8px 22px rgba(255, 106, 0, 0.45);
+    width: 56px;
+    height: 56px;
+    border: 4px solid var(--bg);
+    border-radius: 50%;
+    box-sizing: content-box;
+
+    ion-icon {
+      font-size: 26px;
+    }
+  }
+}

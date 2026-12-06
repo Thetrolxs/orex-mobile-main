@@ -1,0 +1,117 @@
+.pt-lead {
+  color: var(--ion-color-medium);
+  margin-bottom: 1rem;
+}
+
+.pt-estado {
+  margin-bottom: 14px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--green);
+  border-radius: var(--r);
+  background: var(--surface);
+
+  &__titulo {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h2 {
+    margin: 2px 0;
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  &__fecha,
+  &__totales {
+    margin: 1px 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+}
+
+.pt-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 2rem;
+  color: var(--ion-color-medium);
+}
+
+.pt-buscar {
+  padding-top: 0.75rem;
+  padding-bottom: 0;
+}
+
+.pt-mesas {
+  margin-top: 0.25rem;
+
+  .pt-correa {
+    --background: var(--ion-color-light);
+
+    ion-label {
+      cursor: pointer;
+    }
+
+    .pt-correa__conteo {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--ion-color-medium);
+    }
+  }
+
+  .pt-mesa {
+    --padding-start: 2.25rem;
+  }
+}
+
+.pt-mesas {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+
+.pt-progreso {
+  margin-bottom: 8px;
+  text-align: center;
+
+  p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+}
+
+.pt-resultado {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin-top: 1.5rem;
+
+  ion-icon {
+    font-size: 1.6rem;
+    flex-shrink: 0;
+  }
+
+  &__titulo {
+    font-weight: 600;
+    margin: 0 0 0.25rem;
+  }
+
+  ion-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+  }
+}
+
+.pt-error {
+  display: block;
+  margin-top: 1.25rem;
+}

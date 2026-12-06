@@ -1,0 +1,61 @@
+// Guard de ambiente web por flavor.
+//
+// Los flavors qa y prod comparten el contenido web de src/main/assets/public, que lo deja el último
+// `npm run cap:sync:test` o `cap:sync:prod`. Sin este chequeo se puede compilar un APK qa con la web de
+// producción, o un APK prod con la web de pruebas, y nada avisa.
+//
+// Cada variante verifica antes de compilar que el ambiente del bundle web sea el de su flavor.
+// El ambiente se lee del propio bundle, del campo `ambiente` de src/environments/environment*.ts.
+
+def ambientePorFlavor = [Qa: 'TEST', Prod: 'PROD']
+def syncPorAmbiente = [TEST: 'npm run cap:sync:test', PROD: 'npm run cap:sync:prod']
+
+ambientePorFlavor.each { flavor, esperado ->
+    tasks.register("verificarAmbienteWeb${flavor}") {
+        group = 'verification'
+        description = "Verifica que el contenido web sincronizado sea del ambiente ${esperado}."
+
+        def dirWeb = layout.projectDirectory.dir('src/main/assets/public').asFile
+        def comando = syncPorAmbiente[esperado]
+        def nombreFlavor = flavor.toLowerCase()
+
+        doLast {
+            if (!dirWeb.isDirectory()) {
+                throw new GradleException(
+                    "No hay contenido web en ${dirWeb}. Ejecuta `${comando}` antes de compilar el flavor ${nombreFlavor}."
+                )
+            }
+            def patron = ~/ambiente:\s*["'](DEV|TEST|PROD)["']/
+            def encontrados = [] as Set
+            dirWeb.eachFileRecurse { archivo ->
+                if (archivo.isFile() && archivo.name.endsWith('.js')) {
+                    def coincidencias = archivo.getText('UTF-8') =~ patron
+                    while (coincidencias.find()) {
+                        encontrados << coincidencias.group(1)
+                    }
+                }
+            }
+            if (encontrados.isEmpty()) {
+                throw new GradleException(
+                    "No se pudo leer el ambiente del contenido web en ${dirWeb}. " +
+                    "Ejecuta `${comando}` antes de compilar el flavor ${nombreFlavor}."
+                )
+            }
+            if (encontrados != ([esperado] as Set)) {
+                throw new GradleException(
+                    "El contenido web es del ambiente ${encontrados.join(', ')} y el flavor ${nombreFlavor} necesita ${esperado}. " +
+                    "Ejecuta `${comando}` y vuelve a compilar."
+                )
+            }
+            logger.lifecycle("Ambiente web ${esperado} correcto para el flavor ${nombreFlavor}.")
+        }
+    }
+}
+
+// Engancha el chequeo al inicio de cada variante: preQaDebugBuild, preProdReleaseBuild, etc.
+tasks.configureEach { tarea ->
+    def coincide = tarea.name =~ /^pre(Qa|Prod)(Debug|Release)Build$/
+    if (coincide.matches()) {
+        tarea.dependsOn("verificarAmbienteWeb${coincide.group(1)}")
+    }
+}

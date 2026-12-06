@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "ionic.webnative",
+    "Angular.ng-template",
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "editorconfig.editorconfig",
+    "Webnative.webnative"
+  ]
+}

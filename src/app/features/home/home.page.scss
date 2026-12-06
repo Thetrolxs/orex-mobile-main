@@ -1,0 +1,63 @@
+.home-note {
+  display: block;
+  margin-bottom: 12px;
+}
+
+/* Menos margen entre el título y el chip, para que el subtítulo quepa entero con el chip «Sin conexión» a 375 px */
+ion-title {
+  padding-inline-end: 4px;
+}
+
+/* El chip de conexión va en la barra, junto al botón de actualizar */
+ion-buttons app-conexion-chip {
+  margin-right: 4px;
+}
+
+.home-lista-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  .seccion-titulo {
+    margin: 0;
+  }
+}
+
+.home-quitar {
+  /* Objetivo táctil de 44 px sin agrandar la fila */
+  min-height: 44px;
+  margin: -14px -8px -14px 0;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--orange-fg);
+  cursor: pointer;
+}
+
+.home-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding-top: 3rem;
+  text-align: center;
+  color: var(--ion-color-medium);
+
+  h2 {
+    margin: 0;
+    color: var(--ion-text-color);
+  }
+
+  ion-button {
+    width: 100%;
+    margin-top: 0.75rem;
+  }
+}
+
+.home-status-ic {
+  font-size: 2.5rem;
+}

@@ -1,0 +1,281 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/inicio" text="" aria-label="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title role="heading" aria-level="1">
+      <span class="titulo-dos">
+        @if (contexto(); as ctx) {
+          <span class="titulo-dos__principal mono">{{ ctx.mesa.identificador || 'Mesa ' + ctx.mesa.id }}</span>
+          <span class="titulo-dos__sub">
+            {{ ctx.faena?.nombre || 'Faena' }} · {{ ctx.area?.nombre || 'Área' }} · {{ ctx.correa?.tagId || 'Correa' }}
+          </span>
+        } @else {
+          <span class="titulo-dos__principal">Mesa</span>
+        }
+      </span>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (idInvalido()) {
+    <ion-note color="danger" role="alert" class="mesa-aviso">Código de mesa inválido.</ion-note>
+  }
+
+  @if (cargando()) {
+    <div class="mesa-status">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Abriendo la mesa…</p>
+    </div>
+  }
+
+  @if (noEncontrada()) {
+    <div class="mesa-status">
+      <ion-icon name="cloud-download-outline" color="warning" class="mesa-status__icono" aria-hidden="true"></ion-icon>
+      <h2>Mesa no encontrada</h2>
+      <p>Esta mesa no está en el catálogo descargado. Prepara el terreno de su faena para trabajar sin conexión.</p>
+      <ion-button expand="block" (click)="prepararTerreno()">
+        <ion-icon slot="start" name="cloud-download-outline" aria-hidden="true"></ion-icon>
+        Preparar terreno
+      </ion-button>
+    </div>
+  }
+
+  @if (contexto(); as ctx) {
+    @if (ctx.mesa.descripcion; as descripcion) {
+      <p class="mesa-desc">{{ descripcion }}</p>
+    }
+
+    @if (estaciones().length) {
+      @let g = grafico();
+      <div class="mesa-mapa" role="group" aria-label="Gráfico de la mesa">
+        <div class="mesa-mapa-caja">
+          <div class="mesa-avance">
+            <span>
+              <strong>{{ g.conRegistroHoy }}</strong> de <strong>{{ g.polines }}</strong> {{ g.polines === 1 ? 'polín' : 'polines' }} con
+              registro hoy
+            </span>
+            <ion-progress-bar color="success" [value]="avance()" aria-hidden="true"></ion-progress-bar>
+          </div>
+          <div class="mesa-mapa-scroll">
+            @if (g.filas.length) {
+              <div class="mesa-filas" aria-hidden="true">
+                <span class="mesa-est"></span>
+                @for (fila of g.filas; track fila) {
+                  <span>{{ fila }}</span>
+                }
+              </div>
+            }
+            @for (columna of g.columnas; track columna.estacionId) {
+              <button
+                type="button"
+                class="mesa-col"
+                [class.mesa-col--abierta]="estacionDestacada() === columna.clave"
+                [attr.aria-label]="rotuloColumna(columna)"
+                (click)="abrirEstacion(columna.clave)"
+              >
+                <span
+                  class="mesa-est"
+                  [class.mesa-tinta]="columna.estado === 'OBSERVACION'"
+                  [style.background]="colorCelda(columna.estado)"
+                  [title]="'Estación ' + etiqueta(columna.estado)"
+                  >{{ marcaEstado(columna.estado) }}</span
+                >
+                @for (celda of columna.celdas; track $index) {
+                  @if (celda) {
+                    <span
+                      class="mesa-pol"
+                      [class.mesa-pol--raya]="celda.hoy && celda.marca !== '✓'"
+                      [class.mesa-tinta]="celda.estado === 'OBSERVACION'"
+                      [style.background]="colorCelda(celda.estado)"
+                      [title]="celda.titulo"
+                    >
+                      {{ celda.marca }}
+                      @if (celda.pendiente) {
+                        <i class="mesa-pend"></i>
+                      }
+                    </span>
+                  } @else {
+                    <span class="mesa-pol mesa-pol--vacia"></span>
+                  }
+                }
+                <small class="mesa-col-tit">{{ columna.nombre }}</small>
+              </button>
+            }
+          </div>
+        </div>
+        <div class="leyenda">
+          @if (g.estados.has('OPERATIVO')) {
+            <span><i class="chip" style="background: var(--ok-fg)" aria-hidden="true"></i>Operativo</span>
+          }
+          @if (g.estados.has('OBSERVACION')) {
+            <span><i class="chip mesa-tinta" style="background: var(--amber)" aria-hidden="true">·</i>Observación</span>
+          }
+          @if (g.estados.has('NO_OPERATIVO')) {
+            <span><i class="chip" style="background: var(--no-fg)" aria-hidden="true">!</i>Crítico</span>
+          }
+          @if (g.estados.has('SIN_ESTADO')) {
+            <span><i class="chip" style="background: var(--muted)" aria-hidden="true">?</i>Sin estado</span>
+          }
+          <span><i class="chip" style="background: var(--ok-fg)" aria-hidden="true">✓</i>Con registro hoy</span>
+          <span><i class="chip chip--franja" aria-hidden="true"></i>Franja superior: estado de la estación</span>
+          @if (g.hayPendientes) {
+            <span><i class="chip chip--pend" aria-hidden="true"></i>Pendiente de envío</span>
+          }
+        </div>
+      </div>
+
+      <h2 class="seccion-titulo cab-fija">Estaciones</h2>
+      <ion-accordion-group [value]="estacionDestacada()" class="mesa-acordeon" (ionChange)="onAcordeon($event)">
+        @for (item of estaciones(); track item.estacion.id) {
+          <ion-accordion
+            class="est-acc"
+            [id]="'est-' + item.estacion.id"
+            [value]="'est-' + item.estacion.id"
+            [style.--est-color]="colorPolin(item.estacion.estado)"
+          >
+            <ion-item slot="header" class="est-head" lines="none">
+              <svg slot="start" class="est-ico" viewBox="0 0 28 28" [style.color]="colorPolin(item.estacion.estado)" aria-hidden="true">
+                <rect x="4.5" y="6" width="4.2" height="12.5" rx="2.1" fill="currentColor" />
+                <rect x="11.9" y="6" width="4.2" height="12.5" rx="2.1" fill="currentColor" />
+                <rect x="19.3" y="6" width="4.2" height="12.5" rx="2.1" fill="currentColor" />
+                <rect x="3.5" y="20.5" width="21" height="3" rx="1.5" fill="currentColor" opacity="0.5" />
+              </svg>
+              <ion-label>
+                <div class="tipo-linea">
+                  <h3 class="est-nombre">{{ item.estacion.identificador || 'Estación ' + item.estacion.id }}</h3>
+                  <app-estado-badge [estado]="item.estacion.estado"></app-estado-badge>
+                </div>
+                <p class="est-cnt">{{ item.polines.length }} polines</p>
+              </ion-label>
+            </ion-item>
+            <div slot="content" class="est-body">
+              <div class="mesa-acciones">
+                <ion-button fill="outline" [routerLink]="['/registro', 'inspeccion', 'estacion', item.estacion.id]">
+                  Inspeccionar
+                </ion-button>
+                <ion-button fill="outline" color="tertiary" [routerLink]="['/registro', 'mantenimiento', 'estacion', item.estacion.id]">
+                  Mantener
+                </ion-button>
+                @if (yaRevisado('ESTACION', item.estacion.id)) {
+                  <ion-button fill="solid" color="success" disabled="true" class="btn-revisado">
+                    <ion-icon slot="start" name="checkmark-outline" aria-hidden="true"></ion-icon>
+                    Revisada
+                  </ion-button>
+                } @else {
+                  <ion-button
+                    fill="outline"
+                    color="success"
+                    [disabled]="!puedeRevisar(item.estacion.estado)"
+                    (click)="revisar(item.estacion)"
+                  >
+                    Revisar
+                  </ion-button>
+                }
+              </div>
+              @if (item.polines.length > 1) {
+                <div class="pol-todos">
+                  <h4 class="seccion-titulo">Polines</h4>
+                  @if (todosRevisados(item.polines)) {
+                    <ion-button fill="solid" color="success" size="small" disabled="true" class="btn-revisado">
+                      <ion-icon slot="start" name="checkmark-done-outline" aria-hidden="true"></ion-icon>
+                      Todos revisados
+                    </ion-button>
+                  } @else {
+                    <ion-button
+                      fill="outline"
+                      color="success"
+                      size="small"
+                      [disabled]="porRevisar(item.polines).length === 0"
+                      (click)="revisarTodos(item.estacion, item.polines)"
+                    >
+                      <ion-icon slot="start" name="checkmark-done-outline" aria-hidden="true"></ion-icon>
+                      @if (porRevisar(item.polines).length > 0 && porRevisar(item.polines).length < item.polines.length) {
+                        Revisar los {{ porRevisar(item.polines).length }} restantes
+                      } @else {
+                        Revisar todos
+                      }
+                    </ion-button>
+                  }
+                </div>
+              }
+              <div class="pol-list">
+                @for (polin of item.polines; track polin.id) {
+                  <div class="pol-card" [style.--est-color]="colorPolin(polin.estado)">
+                    <svg class="pol-ico" viewBox="0 0 28 28" [style.color]="colorPolin(polin.estado)" aria-hidden="true">
+                      <rect x="5" y="10" width="15.5" height="8.5" rx="4.25" fill="currentColor" />
+                      <ellipse cx="20.5" cy="14.25" rx="2.3" ry="4.25" fill="currentColor" />
+                      <ellipse cx="20.5" cy="14.25" rx="1" ry="2" fill="#ffffff" opacity="0.45" />
+                    </svg>
+                    <div class="pol-lab">
+                      <p class="tipo-linea">
+                        <strong class="pol-id">{{ polin.identificador || 'Polín ' + polin.id }}</strong>
+                        <app-estado-badge [estado]="polin.estado"></app-estado-badge>
+                      </p>
+                      <p class="pol-tipo">{{ polin.tipoPolin || 'sin tipo' }}</p>
+                    </div>
+                    <div class="pol-acts">
+                      <ion-button
+                        fill="outline"
+                        [routerLink]="['/registro', 'inspeccion', 'polin', polin.id]"
+                        [attr.aria-label]="'Inspeccionar ' + (polin.identificador || 'polín')"
+                        >I</ion-button
+                      >
+                      <ion-button
+                        fill="outline"
+                        color="tertiary"
+                        [routerLink]="['/registro', 'mantenimiento', 'polin', polin.id]"
+                        [attr.aria-label]="'Mantener ' + (polin.identificador || 'polín')"
+                        >M</ion-button
+                      >
+                      @if (yaRevisado('POLIN', polin.id)) {
+                        <ion-button
+                          fill="solid"
+                          color="success"
+                          disabled="true"
+                          class="btn-revisado"
+                          [attr.aria-label]="(polin.identificador || 'Polín') + ' ya revisado hoy'"
+                        >
+                          <ion-icon slot="icon-only" name="checkmark-outline" aria-hidden="true"></ion-icon>
+                        </ion-button>
+                      } @else {
+                        <ion-button
+                          fill="outline"
+                          color="success"
+                          [disabled]="!puedeRevisar(polin.estado)"
+                          [attr.aria-label]="'Marcar revisado ' + (polin.identificador || 'polín')"
+                          (click)="revisar(item.estacion, polin)"
+                          >R</ion-button
+                        >
+                      }
+                    </div>
+                  </div>
+                } @empty {
+                  <div class="pol-vacio"><ion-text color="medium">Sin polines</ion-text></div>
+                }
+              </div>
+            </div>
+          </ion-accordion>
+        }
+      </ion-accordion-group>
+    } @else {
+      <ion-note color="medium" class="mesa-aviso">Esta mesa no tiene estaciones en el catálogo.</ion-note>
+    }
+
+    @if (registros().length) {
+      <h2 class="seccion-titulo cab-fija">Registros de la mesa</h2>
+      <div class="pila">
+        @for (r of registros(); track r.id) {
+          <div [class]="claseRegistro(r.clase)">
+            <span class="reg-card__cuerpo">
+              <span class="reg-card__titulo">{{ etiquetaClase(r.clase) }} · {{ r.polinIdentificador || r.estacionIdentificador }}</span>
+              <span class="reg-card__sub">{{ etiqueta(r.condicion) }} · {{ r.fechaCreacion | date: 'short' }}</span>
+            </span>
+            <span [class]="claseSync(r.estadoSync)">{{ etiquetaSync(r.estadoSync) }}</span>
+          </div>
+        }
+      </div>
+    }
+  }
+</ion-content>

@@ -1,0 +1,193 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/inicio" text="" aria-label="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title role="heading" aria-level="1">
+      <span class="titulo-dos">
+        <span class="titulo-dos__principal">{{ esInspeccion ? 'Inspección' : 'Mantenimiento' }}</span>
+        @if (servicio.ubicacion(); as ubic) {
+          <span class="titulo-dos__sub">
+            @if (ubic.polinIdentificador) {
+              Polín {{ ubic.polinIdentificador }} · Estación {{ ubic.estacionIdentificador }}
+            } @else {
+              Estación {{ ubic.estacionIdentificador }}
+            }
+          </span>
+        }
+      </span>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (servicio.ubicacionInvalida()) {
+    <ion-note color="danger" role="alert" class="reg-aviso"
+      >No se pudo resolver la ubicación. Vuelve a la mesa e inténtalo de nuevo.</ion-note
+    >
+  }
+
+  @if (!servicio.ubicacionInvalida() && !servicio.ubicacion()) {
+    <div class="reg-status"><ion-spinner name="crescent"></ion-spinner></div>
+  }
+
+  @if (servicio.ubicacion()) {
+    <div class="pila">
+      <div class="campo">
+        <span class="campo__label" id="reg-condicion">{{ esInspeccion ? 'Condición' : 'Condición al terminar' }}</span>
+        <ion-segment
+          mode="ios"
+          class="seg"
+          aria-labelledby="reg-condicion"
+          [value]="condicion()"
+          (ionChange)="condicion.set(texto($event.detail.value))"
+        >
+          @for (c of condiciones; track c) {
+            <ion-segment-button mode="ios" [value]="c" [class]="claseCondicion(c)">
+              <ion-label>{{ etiquetaCondicion(c) }}</ion-label>
+            </ion-segment-button>
+          }
+        </ion-segment>
+      </div>
+
+      @if (esInspeccion) {
+        <div class="campo">
+          <span class="campo__label" id="reg-criticidad">Criticidad</span>
+          <ion-segment
+            mode="ios"
+            class="seg"
+            aria-labelledby="reg-criticidad"
+            [value]="criticidad()"
+            (ionChange)="criticidad.set(texto($event.detail.value))"
+          >
+            @for (c of criticidades; track c) {
+              <ion-segment-button mode="ios" class="seg--insp" [value]="c">
+                <ion-label>{{ etiqueta(c) }}</ion-label>
+              </ion-segment-button>
+            }
+          </ion-segment>
+        </div>
+      }
+
+      @if (pideTipoMantenimiento) {
+        <div class="campo">
+          <span class="campo__label" id="reg-tipo-mant">Tipo de mantenimiento</span>
+          <ion-segment
+            mode="ios"
+            class="seg"
+            aria-labelledby="reg-tipo-mant"
+            [value]="tipoMantenimiento()"
+            (ionChange)="tipoMantenimiento.set(texto($event.detail.value))"
+          >
+            @for (t of tiposMantenimiento; track t) {
+              <ion-segment-button mode="ios" class="seg--steel" [value]="t">
+                <ion-label>{{ etiqueta(t) }}</ion-label>
+              </ion-segment-button>
+            }
+          </ion-segment>
+        </div>
+      }
+
+      <div class="campo">
+        <span class="campo__label" aria-hidden="true">Tipo de falla</span>
+        <ion-item class="form-item" lines="none">
+          <ion-select
+            aria-label="Tipo de falla"
+            placeholder="Opcional"
+            interface="action-sheet"
+            cancelText="Cancelar"
+            (ionChange)="tipoFalla.set($event.detail.value)"
+          >
+            @for (f of fallas; track f) {
+              <ion-select-option [value]="f">{{ etiqueta(f) }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+      </div>
+
+      <div class="campo">
+        <span class="campo__label" aria-hidden="true">Tipo de servicio</span>
+        <ion-item class="form-item" lines="none">
+          <ion-select
+            aria-label="Tipo de servicio"
+            placeholder="Opcional"
+            interface="action-sheet"
+            cancelText="Cancelar"
+            (ionChange)="tipoServicio.set($event.detail.value)"
+          >
+            @for (s of tiposServicio; track s) {
+              <ion-select-option [value]="s">{{ etiqueta(s) }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+      </div>
+
+      <div class="campo">
+        <span class="campo__label" aria-hidden="true">Comentarios</span>
+        <ion-item class="form-item" lines="none">
+          <ion-textarea
+            aria-label="Comentarios"
+            placeholder="Opcional"
+            autoGrow="true"
+            (ionInput)="comentarios.set($event.detail.value ?? '')"
+          ></ion-textarea>
+        </ion-item>
+      </div>
+
+      <div class="campo">
+        <span class="campo__label" aria-hidden="true">Fotos</span>
+        <div class="reg-fotos">
+          <button
+            type="button"
+            class="reg-foto"
+            [class.reg-foto--lista]="servicio.fotoGeneral()"
+            [attr.aria-label]="servicio.fotoGeneral() ? 'Foto general tomada. Tocar para repetirla' : null"
+            (click)="servicio.capturar('general')"
+          >
+            @if (servicio.fotoGeneral(); as foto) {
+              <img [src]="foto" alt="" />
+            } @else {
+              <ion-icon name="camera-outline" aria-hidden="true"></ion-icon>
+            }
+            <span>Foto general</span>
+          </button>
+          <button
+            type="button"
+            class="reg-foto"
+            [class.reg-foto--lista]="servicio.fotoDetalle()"
+            [attr.aria-label]="servicio.fotoDetalle() ? 'Foto detalle tomada. Tocar para repetirla' : null"
+            (click)="servicio.capturar('detalle')"
+          >
+            @if (servicio.fotoDetalle(); as foto) {
+              <img [src]="foto" alt="" />
+            } @else {
+              <ion-icon name="camera-outline" aria-hidden="true"></ion-icon>
+            }
+            <span>Foto detalle</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</ion-content>
+
+@if (servicio.ubicacion()) {
+  <ion-footer class="barra-guardar ion-no-border">
+    <ion-button
+      expand="block"
+      shape="round"
+      class="btn-cta"
+      [color]="esInspeccion ? 'primary' : 'tertiary'"
+      [disabled]="!puedeGuardar() || servicio.guardando()"
+      [attr.aria-label]="servicio.guardando() ? 'Guardando' : null"
+      (click)="guardar()"
+    >
+      @if (servicio.guardando()) {
+        <ion-spinner name="crescent"></ion-spinner>
+      } @else {
+        <ion-icon slot="start" name="checkmark-outline" aria-hidden="true"></ion-icon>
+        {{ esInspeccion ? 'Guardar inspección' : 'Guardar mantenimiento' }}
+      }
+    </ion-button>
+  </ion-footer>
+}

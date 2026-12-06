@@ -1,0 +1,441 @@
+/* Estilos globales del tema "Industrial". Los tokens viven en src/theme/variables.css. */
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/assets/fonts/InterVariable.woff2') format('woff2');
+}
+
+body,
+ion-app,
+ion-content {
+  --background: var(--bg);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* Barra superior oscura */
+ion-toolbar {
+  --background: var(--ink);
+  --color: #ffffff;
+  --border-color: transparent;
+
+  ion-title {
+    color: #ffffff;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  ion-button,
+  ion-back-button,
+  ion-icon {
+    --color: #ffffff;
+    color: #ffffff;
+  }
+}
+
+ion-item {
+  --background: var(--surface);
+  --border-color: var(--line);
+  --border-width: 0 0 1px 0;
+  --highlight-color-focused: var(--orange-fg);
+}
+
+ion-label {
+  color: var(--muted);
+}
+
+/* El valor elegido y el texto de ejemplo de un selector bajan de línea en vez de cortarse */
+ion-select::part(text),
+ion-select::part(placeholder) {
+  white-space: normal;
+}
+
+ion-input,
+ion-textarea,
+ion-select {
+  /* El texto de ejemplo también es texto: va en el gris de apoyo y sin transparencia */
+  --placeholder-color: var(--muted);
+  --placeholder-opacity: 1;
+}
+
+ion-button {
+  --border-radius: var(--r);
+  --box-shadow: none;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+/* El naranja de marca no alcanza contraste como texto ni como borde. Los botones con borde o sin fondo
+   usan el naranja de texto. Los de la barra superior quedan fuera: van en blanco sobre tinta. */
+ion-button.button-outline:not(.in-toolbar),
+ion-button.button-clear:not(.in-toolbar) {
+  --color: var(--orange-fg);
+  --border-color: var(--orange-fg);
+}
+
+ion-button.button-outline.ion-color-primary:not(.in-toolbar),
+ion-button.button-clear.ion-color-primary:not(.in-toolbar) {
+  --ion-color-base: var(--orange-fg);
+}
+
+/* Botón principal tipo píldora con brillo naranja */
+ion-button.btn-cta {
+  --border-radius: 999px;
+  --box-shadow: 0 8px 20px rgba(255, 106, 0, 0.3);
+  /* Con letra grande el texto pasa a dos líneas: el botón crece en vez de recortarlo */
+  --padding-top: 6px;
+  --padding-bottom: 6px;
+  height: auto;
+  font-weight: 800;
+}
+
+ion-spinner {
+  color: var(--orange-fg);
+}
+
+/* Dentro de un botón el indicador toma el color del texto del botón */
+ion-button ion-spinner {
+  color: inherit;
+}
+
+/* Selector segmentado: ion-segment con el segmento activo sólido, del color de su significado.
+   Se usa con mode="ios" en el segmento y en sus botones, que es el modo con indicador de fondo completo. */
+ion-segment.seg {
+  --background: var(--surface);
+  min-height: 46px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  contain: none;
+  /* Las opciones se reparten en partes iguales y, si con letra grande no caben, bajan a otra fila */
+  display: flex;
+  flex-wrap: wrap;
+
+  ion-segment-button {
+    flex: 1 1 0;
+    max-width: none;
+    --color: var(--muted);
+    --color-checked: #ffffff;
+    --indicator-color: var(--ink);
+    --indicator-box-shadow: none;
+    --border-radius: 2px;
+    --border-width: 0;
+    --padding-start: 2px;
+    --padding-end: 2px;
+    min-width: min-content;
+    min-height: 40px;
+    margin: 0;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0;
+
+    &::before {
+      display: none;
+    }
+
+    ion-label {
+      margin: 0;
+      overflow: visible;
+      color: inherit;
+      text-overflow: clip;
+    }
+  }
+
+  /* Verde y rojo de texto como fondo del segmento activo, para que el blanco se lea bien encima. */
+  .seg--ok {
+    --indicator-color: var(--ok-fg);
+  }
+
+  .seg--obs {
+    --indicator-color: var(--amber);
+    /* Sobre ámbar el blanco no alcanza contraste; va en tinta. */
+    --color-checked: var(--ink);
+  }
+
+  .seg--no {
+    --indicator-color: var(--no-fg);
+  }
+
+  .seg--insp {
+    --indicator-color: var(--orange);
+    /* Sobre el naranja de marca el texto va en tinta. */
+    --color-checked: var(--on-orange);
+  }
+
+  .seg--steel {
+    --indicator-color: var(--blue);
+  }
+}
+
+/* Título de barra en dos líneas: identificador o nombre arriba y subtítulo abajo */
+ion-title .titulo-dos {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  text-align: left;
+
+  /* El título baja a otra línea si no cabe, igual que el subtítulo */
+  .titulo-dos__principal {
+    font-size: 16px;
+    font-weight: 800;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .titulo-dos__sub {
+    /* El subtítulo baja a otra línea en pantallas angostas, en vez de cortarse */
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: rgba(255, 255, 255, 0.65);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Barra transparente, para la pantalla de inicio de sesión */
+ion-toolbar.barra-clara {
+  --background: transparent;
+  --color: var(--ink);
+}
+
+/* Utilidades */
+.mono {
+  font-family: var(--mono);
+}
+
+.seccion-titulo {
+  margin: 18px 0 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Cabecera de una lista: queda fija bajo la barra superior mientras se recorre la lista, con el fondo de
+   la página para tapar las tarjetas que pasan por debajo. El contenido lleva 16 px de relleno, y el
+   desfase negativo la pega a la barra. Necesita que ningún contenedor intermedio recorte el desborde. */
+.cab-fija {
+  position: sticky;
+  top: -16px;
+  z-index: 2;
+  margin-right: -16px;
+  margin-left: -16px;
+  padding: 8px 16px;
+  background: var(--bg);
+}
+
+.seccion-titulo.cab-fija {
+  margin: 0 -16px;
+}
+
+/* Cabeceras con un enlace de 44 px: el enlace ya da la altura */
+div.cab-fija {
+  min-height: 30px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Badges de estado */
+.badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: var(--r);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--line-soft);
+  color: var(--muted);
+
+  &.badge--ok {
+    background: var(--ok-bg);
+    color: var(--ok-fg);
+  }
+
+  &.badge--obs {
+    background: var(--obs-bg);
+    color: var(--obs-fg);
+  }
+
+  &.badge--no {
+    background: var(--no-bg);
+    color: var(--no-fg);
+  }
+}
+
+/* Tarjeta de registro con barra lateral de estado */
+.reg-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--faint);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  font: inherit;
+  /* Con letra grande los badges y la flecha bajan a otra línea en vez de aplastar el texto */
+  flex-wrap: wrap;
+  /* Objetivo táctil cómodo con guantes */
+  min-height: 52px;
+
+  &:is(button) {
+    cursor: pointer;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .reg-card__cuerpo {
+    flex: 1 1 0;
+    min-width: min-content;
+    max-width: 100%;
+  }
+
+  /* El título se muestra completo: baja de línea entre palabras */
+  .reg-card__titulo {
+    display: block;
+    font-size: 14px;
+    font-weight: 800;
+    overflow-wrap: break-word;
+  }
+
+  /* Los identificadores no se parten en el guion */
+  .reg-card__titulo.mono {
+    white-space: nowrap;
+  }
+
+  /* El detalle baja a otra línea si no cabe, para no perder texto */
+  .reg-card__sub {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .reg-card__chevron {
+    flex-shrink: 0;
+    /* Si baja de línea con letra grande, queda a la derecha */
+    margin-left: auto;
+    font-size: 16px;
+    color: var(--faint);
+  }
+
+  &.estado--insp {
+    border-left-color: var(--orange);
+  }
+
+  &.estado--ok {
+    border-left-color: var(--green);
+  }
+
+  &.estado--obs {
+    border-left-color: var(--amber);
+  }
+
+  &.estado--no {
+    border-left-color: var(--red);
+  }
+
+  &.estado--steel {
+    border-left-color: var(--blue);
+  }
+}
+
+.reg-empty {
+  padding: 24px 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Lista vertical de tarjetas o campos con separación uniforme */
+.pila {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Dato duro en una línea, bajo las cifras */
+.dato {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  font-size: 12.5px;
+  color: var(--muted);
+
+  strong {
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+}
+
+/* Campo de formulario: etiqueta apilada y caja blanca con borde */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .campo__label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  ion-item.form-item {
+    --background: var(--surface);
+    --border-width: 0;
+    --min-height: 44px;
+    --padding-start: 12px;
+    --inner-padding-end: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+  }
+}
+
+/* Barra de guardado fija al pie, con degradado hacia el fondo */
+ion-footer.barra-guardar {
+  padding: 18px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  margin-top: -18px;
+  background: linear-gradient(to top, var(--bg) 68%, rgba(236, 238, 241, 0));
+
+  &::before {
+    display: none;
+  }
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+/* Escaneo por cámara (ML Kit): la cámara se dibuja detrás de la WebView.
+   Se oculta toda la app y se deja transparente para verla; solo el overlay queda visible. */
+body.barcode-scanner-active,
+body.barcode-scanner-active ion-app,
+body.barcode-scanner-active ion-content {
+  --background: transparent;
+  --ion-background-color: transparent;
+  background: transparent;
+}
+
+body.barcode-scanner-active {
+  visibility: hidden;
+}
+
+body.barcode-scanner-active .scan-camara-overlay {
+  visibility: visible;
+}

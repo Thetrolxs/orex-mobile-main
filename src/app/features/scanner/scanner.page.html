@@ -1,0 +1,76 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/inicio" text="" aria-label="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title role="heading" aria-level="1">
+      <span class="titulo-dos">
+        <span class="titulo-dos__principal">Escanear QR</span>
+        <span class="titulo-dos__sub">Mesa, estación o polín</span>
+      </span>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="scan-content">
+  <div class="scan-stage">
+    <div class="scan-reticula" aria-hidden="true">
+      <span class="scan-linea"></span>
+    </div>
+    <p class="scan-ayuda">Apunta la cámara al código QR</p>
+
+    <ion-button class="btn-cta scan-camara-btn" shape="round" (click)="escanearCamara()">
+      <ion-icon slot="start" name="camera-outline" aria-hidden="true"></ion-icon>
+      Escanear con cámara
+    </ion-button>
+
+    @switch (estadoCamara()) {
+      @case ('sin-permiso') {
+        <ion-note color="warning" class="scan-aviso">
+          Falta el permiso de cámara.
+          <ion-button fill="clear" (click)="abrirAjustesCamara()">Abrir ajustes</ion-button>
+        </ion-note>
+      }
+      @case ('no-soportada') {
+        <ion-note color="medium" class="scan-aviso"
+          >Este dispositivo no tiene cámara para escanear. Usa el lector o el ingreso manual.</ion-note
+        >
+      }
+      @case ('error') {
+        <ion-note color="danger" role="alert" class="scan-aviso">No se pudo abrir la cámara. Vuelve a intentarlo.</ion-note>
+      }
+    }
+  </div>
+
+  @if (fueraDeCatalogo(); as entidad) {
+    <ion-note color="warning" class="scan-aviso">
+      {{ etiqueta(entidad) }} no está en el catálogo descargado.
+      <ion-button fill="clear" (click)="prepararTerreno()">
+        <ion-icon slot="start" name="cloud-download-outline" aria-hidden="true"></ion-icon>
+        Preparar terreno
+      </ion-button>
+    </ion-note>
+  }
+
+  <section class="scan-lecturas" aria-live="polite">
+    <h2 class="seccion-titulo">Lecturas</h2>
+    @for (lectura of lecturas(); track $index) {
+      <div class="scan-lectura" [class.scan-lectura--ok]="lectura.etiqueta">
+        {{ lectura.etiqueta || 'No es un QR de OREX' }}
+      </div>
+    } @empty {
+      <p class="reg-empty">Aún no hay lecturas</p>
+    }
+  </section>
+</ion-content>
+
+@if (estadoCamara() === 'escaneando') {
+  <div class="scan-camara-overlay">
+    <div class="scan-camara-marco" aria-hidden="true"></div>
+    <p class="scan-camara-ayuda">Enfoca el QR dentro del recuadro</p>
+    <ion-button class="scan-camara-cancelar" color="light" (click)="cancelarCamara()">
+      <ion-icon slot="start" name="close-outline" aria-hidden="true"></ion-icon>
+      Cancelar
+    </ion-button>
+  </div>
+}

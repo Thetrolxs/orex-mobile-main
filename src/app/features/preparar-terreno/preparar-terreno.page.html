@@ -1,0 +1,166 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/inicio" text="" aria-label="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title role="heading" aria-level="1">
+      <span class="titulo-dos">
+        <span class="titulo-dos__principal">Preparar terreno</span>
+        <span class="titulo-dos__sub">Catálogo para trabajar sin conexión</span>
+      </span>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (estado(); as e) {
+    <div class="pt-estado">
+      <p class="pt-estado__titulo">Catálogo guardado</p>
+      <h2>{{ e.faenaNombre || 'Faena ' + e.faenaId }}</h2>
+      <p class="pt-estado__fecha">Última descarga: {{ e.actualizadoEn | date: 'short' }}</p>
+      <p class="pt-estado__totales">
+        {{ e.totales.mesas }} mesas · {{ e.totales.estaciones }} estaciones · {{ e.totales.polines }} polines
+      </p>
+    </div>
+  } @else {
+    <p class="pt-lead">Elige una faena y las mesas que quieras preparar para trabajar en terreno sin conexión.</p>
+  }
+
+  @if (cargando()) {
+    <div class="pt-status">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando faenas…</p>
+    </div>
+  } @else {
+    <div class="campo">
+      <span class="campo__label" aria-hidden="true">Faena</span>
+      <ion-item class="form-item" lines="none">
+        <ion-select
+          aria-label="Faena"
+          placeholder="Selecciona una faena"
+          interface="action-sheet"
+          cancelText="Cancelar"
+          [disabled]="descargando()"
+          (ionChange)="onFaenaChange($event.detail.value)"
+        >
+          @for (faena of faenas(); track faena.id) {
+            <ion-select-option [value]="faena.id">{{ faena.nombre || 'Faena ' + faena.id }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+    </div>
+
+    @if (faenaSeleccionada() !== null) {
+      @if (cargandoMesas()) {
+        <div class="pt-status">
+          <ion-spinner name="crescent"></ion-spinner>
+          <p>Cargando mesas…</p>
+        </div>
+      } @else if (mesasPorCorrea().length > 0) {
+        <ion-searchbar
+          class="pt-buscar"
+          placeholder="Buscar mesa"
+          [disabled]="descargando()"
+          (ionInput)="filtro.set($event.detail.value ?? '')"
+        ></ion-searchbar>
+
+        <ion-list lines="full" class="pt-mesas">
+          <ion-item>
+            <ion-checkbox labelPlacement="end" [checked]="estaTodas()" [disabled]="descargando()" (ionChange)="toggleTodas()">
+              <strong>Todas las mesas ({{ totalMesas() }})</strong>
+            </ion-checkbox>
+          </ion-item>
+
+          @for (grupo of mesasPorCorrea(); track grupo.correa.id) {
+            <ion-item class="pt-correa">
+              <ion-checkbox
+                slot="start"
+                aria-label="Seleccionar toda la correa"
+                [checked]="estadoCorrea(grupo.correa.id) === 'all'"
+                [indeterminate]="estadoCorrea(grupo.correa.id) === 'some'"
+                [disabled]="descargando()"
+                (ionChange)="toggleCorrea(grupo.correa.id)"
+              ></ion-checkbox>
+              <ion-label (click)="toggleExpandida(grupo.correa.id)">
+                <strong>{{ grupo.correa.tagId || 'Correa ' + grupo.correa.id }}</strong>
+                <span class="pt-correa__conteo">{{ grupo.mesas.length }} mesas</span>
+              </ion-label>
+              <ion-button fill="clear" slot="end" aria-label="Expandir correa" (click)="toggleExpandida(grupo.correa.id)">
+                <ion-icon
+                  slot="icon-only"
+                  [name]="estaExpandida(grupo.correa.id) ? 'chevron-down-outline' : 'chevron-forward-outline'"
+                ></ion-icon>
+              </ion-button>
+            </ion-item>
+
+            @if (estaExpandida(grupo.correa.id) || filtro()) {
+              @for (mesa of mesasVisibles(grupo.mesas); track mesa.id) {
+                <ion-item class="pt-mesa">
+                  <ion-checkbox
+                    labelPlacement="end"
+                    [checked]="estaSeleccionada(mesa.id)"
+                    [disabled]="descargando()"
+                    (ionChange)="toggleMesa(mesa.id)"
+                  >
+                    {{ mesa.identificador || 'Mesa ' + mesa.id }}
+                  </ion-checkbox>
+                </ion-item>
+              } @empty {
+                <ion-item class="pt-mesa">
+                  <ion-note>Sin mesas que calcen con el buscador.</ion-note>
+                </ion-item>
+              }
+            }
+          }
+        </ion-list>
+      } @else {
+        <ion-note color="danger" role="alert" class="pt-error">No hay mesas para esta faena.</ion-note>
+      }
+    }
+  }
+
+  @if (resultado(); as r) {
+    <div class="pt-resultado">
+      <ion-icon name="checkmark-circle-outline" color="success" aria-hidden="true"></ion-icon>
+      <div>
+        <p class="pt-resultado__titulo">Terreno preparado</p>
+        <p>{{ r.totales.mesas }} mesas, {{ r.totales.estaciones }} estaciones y {{ r.totales.polines }} polines descargados.</p>
+        @if (r.polinesIncompletos > 0) {
+          <ion-note color="warning">
+            <ion-icon name="warning-outline" aria-hidden="true"></ion-icon>
+            {{ r.polinesIncompletos }} estaciones con conteo de polines incompleto en el servidor.
+          </ion-note>
+        }
+      </div>
+    </div>
+  }
+
+  @if (error(); as mensaje) {
+    <ion-note color="danger" role="alert" class="pt-error">{{ mensaje }}</ion-note>
+  }
+</ion-content>
+
+@if (puedeElegirMesas()) {
+  <ion-footer class="barra-guardar ion-no-border">
+    @if (descargando()) {
+      <div class="pt-progreso">
+        <ion-progress-bar [value]="progreso() / 100"></ion-progress-bar>
+        <p>{{ progreso() }}%</p>
+      </div>
+    }
+    <ion-button
+      expand="block"
+      shape="round"
+      class="btn-cta"
+      [disabled]="contarSeleccionadas() === 0 || descargando()"
+      (click)="descargar()"
+    >
+      <ion-icon slot="start" name="cloud-download-outline" aria-hidden="true"></ion-icon>
+      @if (descargando()) {
+        Descargando…
+      } @else {
+        Descargar {{ contarSeleccionadas() }} {{ contarSeleccionadas() === 1 ? 'mesa' : 'mesas' }}
+      }
+    </ion-button>
+  </ion-footer>
+}

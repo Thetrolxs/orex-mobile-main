@@ -1,0 +1,17 @@
+node_modules
+package-lock.json
+.git
+
+# artefactos de build / ionic / capacitor
+.angular
+coverage
+www
+dist
+android
+ios
+public
+
+# cypress
+cypress/screenshots
+cypress/videos
+cypress/downloads

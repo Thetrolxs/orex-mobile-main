@@ -1,0 +1,167 @@
+/**
+ * Tema "Industrial" de OREX, claro fijo. No hay modo oscuro: la app se usa a pleno sol en terreno.
+ *
+ * PALETA NORMALIZADA (WCAG 2.2 nivel AA). Toda pantalla nueva usa estos tokens y respeta estas reglas.
+ * La prueba src/theme/paleta.spec.ts mide los pares de abajo y falla si un cambio rompe el contraste.
+ *
+ * Mínimos: texto 4,5 a 1. Bordes de controles, íconos con significado y foco 3 a 1.
+ * Los fondos claros de la app son --surface, --bg y --line-soft, más los fondos suaves de estado.
+ *
+ * Reglas de uso
+ * 1. Texto sobre fondo claro: --ink para lo principal y --muted para lo secundario. --muted es el gris
+ *    más claro permitido para texto, también en títulos de sección, ayudas y textos de ejemplo.
+ * 2. --faint es solo para gráficos sin texto: chevrons, íconos de apoyo y rellenos neutros. Nunca texto.
+ * 3. --orange es un relleno. El texto y los íconos que van encima usan --on-orange (tinta), nunca blanco.
+ * 4. Naranja como texto, borde o ícono sobre fondo claro: --orange-fg. Nunca --orange ni --orange-d.
+ * 5. Estados como texto, borde de control o relleno con texto blanco encima: --ok-fg, --obs-fg y --no-fg.
+ * 6. --green, --amber y --red son rellenos y barras sin texto blanco encima. Sobre --amber el texto va en
+ *    tinta. Un relleno que comunica estado se usa solo sobre --surface, donde llega a 3 a 1.
+ * 7. El foco visible se dibuja con --focus.
+ * 8. El color nunca es la única señal: cada estado lleva además texto o un signo.
+ * 9. Los colores de Ionic (color="success", "warning", "danger") ya apuntan a los tonos de texto, así
+ *    que sirven igual para botones con borde, notas y botones llenos.
+ */
+
+:root {
+  /* Marca */
+  --orange: #ff6a00;
+  /* Tinta sobre el naranja de marca: 6,2 a 1. El blanco solo llega a 2,87. */
+  --on-orange: #14181f;
+  /* Naranja pulsado o con foco, para rellenos. No sirve como texto. */
+  --orange-d: #e85d00;
+  /* Naranja para texto, bordes e íconos: 6,06 a 1 sobre blanco y 5,02 sobre --line-soft. */
+  --orange-fg: #a84300;
+  --orange-soft: #fff1e8;
+
+  /* Neutros */
+  --bg: #eceef1;
+  --surface: #ffffff;
+  --ink: #14181f;
+  /* Texto secundario: 6 a 1 sobre blanco, 5,16 sobre --bg y 4,97 sobre --line-soft. */
+  --muted: #5b6470;
+  /* Solo gráficos: 3,99 a 1 sobre blanco y 3,31 sobre --line-soft. No alcanza para texto. */
+  --faint: #78808c;
+  --line: #d8dce2;
+  --line-soft: #e7eaee;
+  --focus: #14181f;
+
+  /* Rellenos de estado, sin texto blanco encima */
+  --green: #2e9e5b;
+  --amber: #c8870f;
+  --red: #d64545;
+  --blue: #33506e;
+
+  --r: 3px;
+  --shadow: 0 1px 0 rgba(20, 24, 31, 0.04);
+  --mono: ui-monospace, 'Cascadia Mono', 'Roboto Mono', monospace;
+
+  /* Estados para texto, bordes y rellenos con texto blanco, con su fondo suave para chips y badges */
+  --ok-bg: #eaf6ef;
+  /* 5,87 a 1 sobre blanco, 5,29 sobre su fondo suave y 4,87 sobre --line-soft. */
+  --ok-fg: #1c7340;
+  --obs-bg: #fbf3e1;
+  /* 5,93 a 1 sobre blanco y 5,37 sobre su fondo suave. */
+  --obs-fg: #8a5a00;
+  --no-bg: #fbe9e9;
+  /* 5,93 a 1 sobre blanco y 5,07 sobre su fondo suave. */
+  --no-fg: #b83232;
+
+  /* Base Ionic */
+  --ion-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ion-background-color: #eceef1;
+  --ion-background-color-rgb: 236, 238, 241;
+  --ion-text-color: #14181f;
+  --ion-text-color-rgb: 20, 24, 31;
+  --ion-border-color: #d8dce2;
+  --ion-item-background: #ffffff;
+  --ion-card-background: #ffffff;
+  --ion-tab-bar-background: #ffffff;
+  --ion-toolbar-background: #14181f;
+  --ion-toolbar-color: #ffffff;
+
+  --ion-color-step-50: #e6e8ec;
+  --ion-color-step-100: #dcdfe4;
+  --ion-color-step-150: #d1d5db;
+  --ion-color-step-200: #c2c7cf;
+  --ion-color-step-250: #b3b9c2;
+  --ion-color-step-300: #a4abb6;
+  --ion-color-step-350: #969ca6;
+  --ion-color-step-400: #828893;
+  --ion-color-step-450: #6f7682;
+  --ion-color-step-500: #5b6470;
+  --ion-color-step-550: #515963;
+  --ion-color-step-600: #474e57;
+  --ion-color-step-650: #3d434b;
+  --ion-color-step-700: #33383f;
+  --ion-color-step-750: #292d33;
+  --ion-color-step-800: #1f2328;
+  --ion-color-step-850: #1a1d23;
+  --ion-color-step-900: #14181f;
+  --ion-color-step-950: #0c0f14;
+
+  /* Colores Ionic. El principal es el relleno naranja con texto en tinta. Los botones con borde o sin
+     fondo toman --orange-fg en styles.scss, porque el naranja de marca no alcanza como texto. */
+  --ion-color-primary: #ff6a00;
+  --ion-color-primary-rgb: 255, 106, 0;
+  --ion-color-primary-contrast: #14181f;
+  --ion-color-primary-contrast-rgb: 20, 24, 31;
+  --ion-color-primary-shade: #e05d00;
+  --ion-color-primary-tint: #ff7e1a;
+
+  --ion-color-secondary: #5b6470;
+  --ion-color-secondary-rgb: 91, 100, 112;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #505863;
+  --ion-color-secondary-tint: #6b7480;
+
+  --ion-color-tertiary: #33506e;
+  --ion-color-tertiary-rgb: 51, 80, 110;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #2d4762;
+  --ion-color-tertiary-tint: #47627d;
+
+  /* Éxito, advertencia y peligro usan los tonos de texto (--ok-fg, --obs-fg, --no-fg) */
+  --ion-color-success: #1c7340;
+  --ion-color-success-rgb: 28, 115, 64;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #196538;
+  --ion-color-success-tint: #338153;
+
+  --ion-color-warning: #8a5a00;
+  --ion-color-warning-rgb: 138, 90, 0;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #794f00;
+  --ion-color-warning-tint: #966b1a;
+
+  --ion-color-danger: #b83232;
+  --ion-color-danger-rgb: 184, 50, 50;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #a22c2c;
+  --ion-color-danger-tint: #bf4747;
+
+  --ion-color-dark: #14181f;
+  --ion-color-dark-rgb: 20, 24, 31;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-contrast-rgb: 255, 255, 255;
+  --ion-color-dark-shade: #12151b;
+  --ion-color-dark-tint: #2c2f35;
+
+  --ion-color-medium: #5b6470;
+  --ion-color-medium-rgb: 91, 100, 112;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #505863;
+  --ion-color-medium-tint: #6b7480;
+
+  --ion-color-light: #e7eaee;
+  --ion-color-light-rgb: 231, 234, 238;
+  --ion-color-light-contrast: #14181f;
+  --ion-color-light-contrast-rgb: 20, 24, 31;
+  --ion-color-light-shade: #cbced1;
+  --ion-color-light-tint: #e9ecef;
+}

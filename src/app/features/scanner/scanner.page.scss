@@ -1,0 +1,125 @@
+.scan-content {
+  --background: #0c0f14;
+}
+
+.scan-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  min-height: 52vh;
+  padding: 16px;
+  background: radial-gradient(circle at 50% 40%, #2a3340 0%, #14181f 55%, #0c0f14 100%);
+}
+
+.scan-reticula {
+  position: relative;
+  width: 230px;
+  height: 230px;
+  overflow: hidden;
+  border-radius: 8px;
+  background:
+    linear-gradient(var(--orange), var(--orange)) top left / 42px 4px no-repeat,
+    linear-gradient(var(--orange), var(--orange)) top left / 4px 42px no-repeat,
+    linear-gradient(var(--orange), var(--orange)) top right / 42px 4px no-repeat,
+    linear-gradient(var(--orange), var(--orange)) top right / 4px 42px no-repeat,
+    linear-gradient(var(--orange), var(--orange)) bottom left / 42px 4px no-repeat,
+    linear-gradient(var(--orange), var(--orange)) bottom left / 4px 42px no-repeat,
+    linear-gradient(var(--orange), var(--orange)) bottom right / 42px 4px no-repeat,
+    linear-gradient(var(--orange), var(--orange)) bottom right / 4px 42px no-repeat;
+}
+
+.scan-linea {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  height: 2px;
+  background: var(--orange);
+  box-shadow: 0 0 12px 2px rgba(255, 106, 0, 0.7);
+  animation: barrido 2.2s ease-in-out infinite;
+}
+
+@keyframes barrido {
+  0%,
+  100% {
+    top: 12px;
+  }
+
+  50% {
+    top: calc(100% - 14px);
+  }
+}
+
+.scan-ayuda {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.scan-lecturas {
+  padding: 4px 16px 24px;
+
+  .seccion-titulo {
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .reg-empty {
+    color: rgba(255, 255, 255, 0.45);
+  }
+}
+
+.scan-lectura {
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+  word-break: break-all;
+}
+
+/* Lectura reconocida: verde claro, legible sobre el fondo oscuro */
+.scan-lectura--ok {
+  font-weight: 700;
+  color: #6fd39a;
+}
+
+.scan-camara-btn {
+  width: min(360px, 100%);
+}
+
+/* Overlay sobre la cámara nativa (ML Kit dibuja la cámara detrás de la WebView). */
+.scan-camara-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 24px;
+  background: transparent;
+}
+
+.scan-camara-marco {
+  width: min(70vw, 264px);
+  height: min(70vw, 264px);
+  border: 3px solid rgba(255, 255, 255, 0.92);
+  border-radius: 18px;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.3);
+}
+
+.scan-camara-ayuda {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.scan-camara-cancelar {
+  --border-radius: 999px;
+}

@@ -1,0 +1,72 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/inicio" text="" aria-label="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title role="heading" aria-level="1">
+      <span class="titulo-dos">
+        <span class="titulo-dos__principal">Sincronización</span>
+        <span class="titulo-dos__sub">{{ subtitulo() }}</span>
+      </span>
+    </ion-title>
+    <ion-buttons slot="end">
+      <app-conexion-chip [enLinea]="servicio.enLinea()"></app-conexion-chip>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (servicio.pausadoPorSesion()) {
+    <ion-note color="warning" class="sync-nota">Sesión expirada. Vuelve a iniciar sesión para sincronizar.</ion-note>
+  }
+  @if (!servicio.enLinea() && servicio.pendientes() > 0) {
+    <ion-note color="medium" class="sync-nota">Sin conexión. Los registros se enviarán solos al recuperarla.</ion-note>
+  }
+
+  @if (servicio.cargando()) {
+    <div class="sync-status"><ion-spinner name="crescent"></ion-spinner></div>
+  } @else {
+    <div class="pila">
+      <p class="dato">
+        <strong>{{ servicio.pendientes() }}</strong> por enviar
+        @if (servicio.rechazadas() > 0) {
+          · <strong>{{ servicio.rechazadas() }}</strong> {{ servicio.rechazadas() === 1 ? 'rechazado' : 'rechazados' }} por el servidor
+        }
+      </p>
+
+      <h2 class="seccion-titulo cab-fija">Registros recientes</h2>
+      @for (op of servicio.operaciones(); track op.id) {
+        <div [class]="claseRegistro(op.clase)">
+          <span class="reg-card__cuerpo">
+            <span class="reg-card__titulo">{{ etiquetaClase(op.clase) }} · {{ op.polinIdentificador || op.estacionIdentificador }}</span>
+            <span class="reg-card__sub">{{ condicion(op.condicion) }} · {{ op.fechaCreacion | date: 'short' }}</span>
+            @if (op.estado !== 'SYNCED' && op.ultimoError) {
+              <span class="sync-error">{{ op.ultimoError }}</span>
+            }
+          </span>
+          <span [class]="claseSync(op.estado)">{{ etiquetaSync(op.estado) }}</span>
+        </div>
+      } @empty {
+        <p class="reg-empty">Aún no hay registros hechos en este dispositivo.</p>
+      }
+    </div>
+  }
+</ion-content>
+
+<ion-footer class="barra-guardar ion-no-border">
+  <ion-button
+    expand="block"
+    shape="round"
+    class="btn-cta"
+    [disabled]="!servicio.enLinea() || servicio.sincronizando() || servicio.pendientes() === 0"
+    [attr.aria-label]="servicio.sincronizando() ? 'Sincronizando' : null"
+    (click)="sincronizar()"
+  >
+    @if (servicio.sincronizando()) {
+      <ion-spinner name="crescent"></ion-spinner>
+    } @else {
+      <ion-icon slot="start" name="sync-outline" aria-hidden="true"></ion-icon>
+      Sincronizar ahora
+    }
+  </ion-button>
+</ion-footer>

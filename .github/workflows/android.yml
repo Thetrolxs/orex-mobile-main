@@ -1,0 +1,97 @@
+# Compila el APK de prueba (debug) de OREX Mobile en la nube.
+#
+# Cómo obtener el APK:
+#   1. Haz push de la rama, o entra a la pestaña "Actions" del repo en GitHub
+#      y usa "Run workflow" (workflow_dispatch) sobre la rama que quieras.
+#   2. Cuando termine, abre la corrida y descarga el artefacto
+#      "orex-mobile-qa-debug" o "orex-mobile-prod-debug".
+#
+# Ambientes:
+#   test  APK qaDebug ("OREX Test"). Apunta al backend local vía adb reverse.
+#         Es el que se genera en cada push y el valor por defecto al lanzarlo a mano.
+#   prod  APK prodDebug ("OREX Mobile"). Apunta al backend de producción y lo que
+#         se guarde queda en la base real. Solo se genera al elegirlo a mano.
+#
+# Ambos van con la firma de debug y no sirven para publicar.
+# El AAB firmado de producción se compila en android-release.yml.
+
+name: Android APK (debug)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: 'Backend al que apunta el APK'
+        type: choice
+        options:
+          - test
+          - prod
+        default: test
+  push:
+    branches: [main, dev, integracion-limpia]
+
+concurrency:
+  group: android-apk-${{ github.ref }}-${{ inputs.ambiente || 'test' }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Build APK debug (${{ inputs.ambiente || 'test' }})
+    runs-on: ubuntu-latest
+    env:
+      AMBIENTE: ${{ inputs.ambiente || 'test' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Resolver ambiente
+        run: |
+          if [ "$AMBIENTE" = "prod" ]; then
+            echo "BUILD_WEB=build:prod" >> "$GITHUB_ENV"
+            echo "TAREA_GRADLE=assembleProdDebug" >> "$GITHUB_ENV"
+            echo "SABOR=prod" >> "$GITHUB_ENV"
+          else
+            echo "BUILD_WEB=build:test" >> "$GITHUB_ENV"
+            echo "TAREA_GRADLE=assembleQaDebug" >> "$GITHUB_ENV"
+            echo "SABOR=qa" >> "$GITHUB_ENV"
+          fi
+
+      - name: Node 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: JDK 21 (Temurin)
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Build web
+        run: npm run "$BUILD_WEB"
+
+      - name: Sincronizar proyecto Android
+        run: npx cap sync android
+
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew "$TAREA_GRADLE" --no-daemon -POREX_VERSION_CODE=${{ github.run_number }}
+
+      - name: Publicar APK como artefacto
+        uses: actions/upload-artifact@v7
+        with:
+          name: orex-mobile-${{ env.SABOR }}-debug
+          path: android/app/build/outputs/apk/${{ env.SABOR }}/debug/app-${{ env.SABOR }}-debug.apk
+          if-no-files-found: error
+          retention-days: 30

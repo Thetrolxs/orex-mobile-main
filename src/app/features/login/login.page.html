@@ -1,0 +1,62 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="barra-clara"></ion-toolbar>
+</ion-header>
+
+<ion-content class="login-content">
+  <div class="login-wrap">
+    <header class="login-brand">
+      <img src="assets/img/logo_orex_mobile_full.png" alt="OREX" class="login-logo" />
+      <p class="login-tagline">Gestión de mantenimiento minero</p>
+    </header>
+
+    <form class="login-card" [formGroup]="form" (ngSubmit)="submit()">
+      <h1>Iniciar sesión</h1>
+      <p class="login-sub">Ingresa tus credenciales de OREX para continuar</p>
+
+      <div class="pila login-fields">
+        <div class="campo">
+          <span class="campo__label" aria-hidden="true">Usuario</span>
+          <ion-item class="form-item" lines="none">
+            <ion-icon slot="start" name="person-outline" aria-hidden="true"></ion-icon>
+            <ion-input
+              aria-label="Usuario"
+              formControlName="username"
+              autocomplete="username"
+              autocapitalize="off"
+              inputmode="text"
+            ></ion-input>
+          </ion-item>
+        </div>
+        <div class="campo">
+          <span class="campo__label" aria-hidden="true">Contraseña</span>
+          <ion-item class="form-item" lines="none">
+            <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
+            <ion-input aria-label="Contraseña" formControlName="password" type="password" autocomplete="current-password"></ion-input>
+          </ion-item>
+        </div>
+      </div>
+
+      <ion-toggle formControlName="rememberMe" labelPlacement="end" justify="start" class="login-remember">Recordarme</ion-toggle>
+
+      @if (error()) {
+        <ion-note color="danger" role="alert" class="login-error">{{ error() }}</ion-note>
+      }
+
+      <ion-button
+        type="submit"
+        expand="block"
+        shape="round"
+        size="large"
+        class="btn-cta"
+        [disabled]="loading()"
+        [attr.aria-label]="loading() ? 'Ingresando' : null"
+      >
+        @if (loading()) {
+          <ion-spinner name="crescent"></ion-spinner>
+        } @else {
+          Ingresar
+        }
+      </ion-button>
+    </form>
+  </div>
+</ion-content>

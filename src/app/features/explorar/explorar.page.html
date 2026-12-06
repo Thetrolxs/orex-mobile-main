@@ -1,0 +1,138 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/inicio" text="" aria-label="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title role="heading" aria-level="1">
+      <span class="titulo-dos">
+        <span class="titulo-dos__principal" [class.mono]="servicio.correaSel()">{{ titulo() }}</span>
+        @if (!servicio.sinCatalogo()) {
+          <span class="titulo-dos__sub">{{ subtitulo() }}</span>
+        }
+      </span>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (servicio.cargando()) {
+    <div class="exp-status">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando catálogo…</p>
+    </div>
+  } @else if (servicio.sinCatalogo()) {
+    <div class="exp-status">
+      <ion-icon name="cloud-download-outline" color="warning" class="exp-status__icono" aria-hidden="true"></ion-icon>
+      <h2>Sin catálogo</h2>
+      <p>Aún no hay una faena descargada en este dispositivo.</p>
+      <ion-button expand="block" (click)="prepararTerreno()">
+        <ion-icon slot="start" name="cloud-download-outline" aria-hidden="true"></ion-icon>
+        Preparar terreno
+      </ion-button>
+    </div>
+  } @else if (!servicio.areaSel()) {
+    <div class="pila">
+      <div class="campo">
+        <span class="campo__label" aria-hidden="true">Ir a una mesa por id</span>
+        <div class="exp-manual">
+          <ion-item class="form-item" lines="none">
+            <ion-input
+              type="number"
+              aria-label="Ir a una mesa por id"
+              placeholder="Ej. 1234"
+              inputmode="numeric"
+              [value]="idManual()"
+              (ionInput)="idManual.set($event.detail.value ?? '')"
+            ></ion-input>
+          </ion-item>
+          <ion-button [disabled]="!idManual()" (click)="irPorId()" aria-label="Ir a la mesa">
+            <ion-icon slot="icon-only" name="search-outline" aria-hidden="true"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+
+      <h2 class="seccion-titulo cab-fija">Áreas</h2>
+      @for (area of servicio.areas(); track area.id) {
+        <button type="button" class="reg-card" (click)="servicio.abrirArea(area)">
+          <span class="reg-card__cuerpo">
+            <span class="reg-card__titulo">{{ area.nombre || 'Área ' + area.id }}</span>
+          </span>
+          <ion-icon class="reg-card__chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+        </button>
+      } @empty {
+        <p class="reg-empty">La faena no tiene áreas en el catálogo.</p>
+      }
+    </div>
+  } @else if (!servicio.correaSel()) {
+    <div class="pila">
+      <div class="exp-cab cab-fija">
+        <h2 class="seccion-titulo exp-sec">Correas</h2>
+        <button type="button" class="exp-volver" (click)="servicio.volverAAreas()">
+          <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon>
+          Áreas
+        </button>
+      </div>
+      @for (correa of servicio.correas(); track correa.id) {
+        <button type="button" class="reg-card" (click)="servicio.abrirCorrea(correa)">
+          <span class="reg-card__cuerpo">
+            <span class="reg-card__titulo mono">{{ correa.tagId || 'Correa ' + correa.id }}</span>
+            @if (correa.descripcion && correa.descripcion !== correa.tagId) {
+              <span class="reg-card__sub">{{ correa.descripcion }}</span>
+            }
+          </span>
+          <ion-icon class="reg-card__chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+        </button>
+      } @empty {
+        <p class="reg-empty">El área no tiene correas en el catálogo.</p>
+      }
+    </div>
+  } @else {
+    <div class="pila">
+      <ion-segment mode="ios" class="seg" aria-label="Qué mostrar" [value]="servicio.tipo()" (ionChange)="cambiarTipo($event.detail.value)">
+        <ion-segment-button mode="ios" value="POLIN">
+          <ion-label>Polines</ion-label>
+        </ion-segment-button>
+        <ion-segment-button mode="ios" value="ESTACION">
+          <ion-label>Estaciones</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+
+      <app-kpi-filtros
+        [criticos]="servicio.totales().noOperativo"
+        [observacion]="servicio.totales().observacion"
+        [operativos]="servicio.totales().operativo"
+        [(filtro)]="servicio.filtro"
+      ></app-kpi-filtros>
+
+      <div class="exp-cab cab-fija">
+        <h2 class="seccion-titulo exp-sec">{{ tituloMesas() }} · {{ miles(servicio.mesasVisibles().length) }}</h2>
+        @if (servicio.filtro()) {
+          <button type="button" class="exp-volver" (click)="servicio.filtro.set(null)">Quitar filtro</button>
+        } @else {
+          <button type="button" class="exp-volver" (click)="servicio.volverACorreas()">
+            <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon>
+            Correas
+          </button>
+        }
+      </div>
+
+      @for (mesa of servicio.mesasVisibles(); track mesa.id) {
+        <button type="button" [class]="barraMesa(mesa)" (click)="abrirMesa(mesa.id)">
+          <span class="reg-card__cuerpo">
+            <span class="reg-card__titulo mono">{{ mesa.identificador || 'Mesa ' + mesa.id }}</span>
+            <span class="reg-card__sub">{{ mesa.descripcion || miles(mesa.polines) + ' ' + palabras().varios }}</span>
+          </span>
+          @if (mesa.noOperativo > 0 && servicio.filtro() !== 'OBSERVACION') {
+            <span class="badge badge--no">{{ mesa.noOperativo }} crít.</span>
+          }
+          @if (mesa.observacion > 0 && servicio.filtro() !== 'NO_OPERATIVO') {
+            <span class="badge badge--obs">{{ mesa.observacion }} obs.</span>
+          }
+          <ion-icon class="reg-card__chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+        </button>
+      } @empty {
+        <p class="reg-empty">{{ vacioMesas() }}</p>
+      }
+    </div>
+  }
+</ion-content>

@@ -1,0 +1,22 @@
+.sync-nota {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.sync-status {
+  display: flex;
+  justify-content: center;
+  padding-top: 2.5rem;
+}
+
+/* Motivo del rechazo o del último reintento: se muestra completo, puede ocupar varias líneas */
+.sync-error {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--no-fg);
+}
+
+ion-buttons app-conexion-chip {
+  margin-right: 8px;
+}

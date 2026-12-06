@@ -1,0 +1,64 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title role="heading" aria-level="1">Cuenta</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="cuenta-hero">
+    <span class="cuenta-avatar" aria-hidden="true">
+      @if (servicio.iniciales(); as iniciales) {
+        {{ iniciales }}
+      } @else {
+        <ion-icon name="person-outline"></ion-icon>
+      }
+    </span>
+    <span class="cuenta-quien">
+      <strong>{{ servicio.nombre() }}</strong>
+      @if (servicio.usuario(); as usuario) {
+        <small>{{ usuario }}</small>
+      }
+    </span>
+  </div>
+
+  <div class="ion-padding">
+    <h2 class="seccion-titulo cuenta-sec">Terreno</h2>
+    <div class="pila">
+      <a class="reg-card" [class.estado--obs]="servicio.pendientes() > 0" routerLink="/sincronizacion">
+        <ion-icon name="sync-outline" aria-hidden="true"></ion-icon>
+        <span class="reg-card__cuerpo">
+          <span class="reg-card__titulo">Sincronización</span>
+          <span class="reg-card__sub">Registros enviados, pendientes y rechazados</span>
+        </span>
+        @if (servicio.pendientes() > 0) {
+          <span class="badge badge--obs">{{ servicio.pendientes() }} pend.</span>
+        }
+        <ion-icon class="reg-card__chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+      </a>
+      <a class="reg-card" routerLink="/explorar">
+        <ion-icon name="list-outline" aria-hidden="true"></ion-icon>
+        <span class="reg-card__cuerpo">
+          <span class="reg-card__titulo">Explorar catálogo</span>
+          <span class="reg-card__sub">Recorrer áreas, correas y mesas, o ir por id</span>
+        </span>
+        <ion-icon class="reg-card__chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+      </a>
+      <a class="reg-card" routerLink="/preparar-terreno">
+        <ion-icon name="cloud-download-outline" aria-hidden="true"></ion-icon>
+        <span class="reg-card__cuerpo">
+          <span class="reg-card__titulo">Preparar terreno</span>
+          <span class="reg-card__sub">Descargar el catálogo para trabajar sin conexión</span>
+        </span>
+        <ion-icon class="reg-card__chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+      </a>
+    </div>
+
+    <h2 class="seccion-titulo">Sesión</h2>
+    <ion-button expand="block" fill="outline" color="danger" (click)="cerrarSesion()">
+      <ion-icon slot="start" name="log-out-outline" aria-hidden="true"></ion-icon>
+      Cerrar sesión
+    </ion-button>
+
+    <p class="cuenta-pie">OREX Mobile · ambiente {{ servicio.ambiente }}</p>
+  </div>
+</ion-content>
